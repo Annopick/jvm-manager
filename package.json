@@ -1,0 +1,25 @@
+{
+  "name": "jvm-manager-cli",
+  "version": "1.0.0",
+  "description": "A simple CLI to manage Java installations on Linux",
+  "main": "bin/jvm.js",
+  "scripts": {
+    "test": "jest",
+    "check": "node bin/jvm.js --help",
+    "link": "npm unlink 2>/dev/null || true && npm link"
+  },
+  "author": "",
+  "license": "MIT",
+  "bin": {
+    "jvm": "bin/jvm.js"
+  },
+  "keywords": ["java", "jdk", "jvm", "cli", "linux", "openjdk"],
+  "engines": {
+    "node": ">=14"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "jest": "^29.7.0"
+  },
+  "type": "module"
+}

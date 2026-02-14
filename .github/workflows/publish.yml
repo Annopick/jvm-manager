@@ -1,0 +1,42 @@
+name: Publish to npm Registry
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'bin/**'
+      - 'test/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'README.md'
+  release:
+    types: [published]
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'  # Specify the Node.js version
+          registry-url: 'https://registry.npmjs.org/'
+          
+      - name: Install dependencies
+        run: npm install
+        
+      - name: Run tests
+        run: npm test
+        
+      - name: Build package
+        run: npm run build
+        
+      - name: Publish to npm
+        if: github.event_name == 'release' && github.event.action == 'published'
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_ACCESS_TOKEN }}
