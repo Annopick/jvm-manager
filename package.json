@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "check": "node bin/jvm.js --help",
-    "link": "npm unlink 2>/dev/null || true && npm link"
+    "link": "npm unlink 2>/dev/null || true && npm link",
+    "build": "mkdir -p dist && cp bin/jvm.js dist/ && cp package.json dist/ && cp README.md dist/ && cp LICENSE dist/"
   },
   "author": "",
   "license": "MIT",
