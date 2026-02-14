@@ -4,7 +4,7 @@
   "description": "A simple CLI to manage Java installations on Linux",
   "main": "bin/jvm.js",
   "scripts": {
-    "test": "jest",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "check": "node bin/jvm.js --help",
     "link": "npm unlink 2>/dev/null || true && npm link"
   },
@@ -21,5 +21,15 @@
   "devDependencies": {
     "jest": "^29.7.0"
   },
-  "type": "module"
+  "type": "module",
+  "jest": {
+    "testMatch": [
+      "**/test/**/*.spec.mjs",
+      "**/test/**/*.test.js",
+      "**/test/**/*.spec.js"
+    ],
+    "transform": {},
+    "testEnvironment": "node",
+    "verbose": true
+  }
 }
