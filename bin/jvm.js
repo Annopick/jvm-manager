@@ -3,6 +3,7 @@
 import { execSync } from 'child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'fs';
 import { dirname, join, resolve } from 'path';
+import { fileURLToPath } from 'url';
 import { homedir } from 'os';
 
 const APP_NAME = 'jvm-manager';
@@ -44,6 +45,7 @@ Usage:
   jvm use <version> --project     Write .jvmrc in current project
   jvm current                     Show current global and project JDK
   jvm env [--global|--project]    Print export lines for shell
+  jvm init                        Print shell integration script
   jvm doctor                      Check system for compatibility
   jvm remove <version>            Remove installed JDK
   jvm link <system-path> <version> Link system JDK to local store
@@ -53,7 +55,9 @@ Examples:
   jvm use 21 --global
   jvm use 17 --project
   jvm link /usr/lib/jvm/java-17-openjdk-amd64 17
-  eval "$(jvm env --project)"`);
+
+Shell integration (add to .bashrc or .zshrc):
+  eval "$(jvm init)"`);
 }
 
 function detectArch() {
@@ -550,7 +554,7 @@ function setGlobal(version) {
   rmSync(CURRENT_GLOBAL, { recursive: true, force: true });
   symlinkSync(target, CURRENT_GLOBAL, 'dir');
   console.log('Global JDK set to ' + version);
-  console.log('Run: eval "$(jvm env --global)"');
+  console.log('Tip: eval "$(jvm init)" in .bashrc to auto-apply on use');
 }
 
 function setProject(version) {
@@ -574,7 +578,7 @@ function setProject(version) {
   const file = join(cwd, PROJECT_FILE);
   writeFileSync(file, version + '\n', 'utf8');
   console.log('Project JDK set to ' + version + ' via ' + PROJECT_FILE);
-  console.log('Run: eval "$(jvm env --project)"');
+  console.log('Tip: eval "$(jvm init)" in .bashrc to auto-apply on use');
 }
 
 function findProjectVersion(startDir) {
@@ -711,6 +715,17 @@ function doctor() {
   }
 }
 
+function printInit() {
+  const cliPath = resolve(fileURLToPath(import.meta.url));
+  const shellScript = join(dirname(cliPath), '..', 'shell', 'jvm.sh');
+  if (!existsSync(shellScript)) {
+    fail('Shell integration script not found: ' + shellScript);
+  }
+  const content = readFileSync(shellScript, 'utf8');
+  // 注入 CLI 实际路径，替换动态查找
+  console.log(content.replace('__JVM_CLI__', cliPath));
+}
+
 function parseFlags(args) {
   const flags = new Set(args.filter(a => a.startsWith('--')));
   return {
@@ -773,6 +788,10 @@ function main() {
     }
     if (cmd === 'current') {
       showCurrent();
+      return;
+    }
+    if (cmd === 'init') {
+      printInit();
       return;
     }
     if (cmd === 'doctor') {
